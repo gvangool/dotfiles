@@ -82,11 +82,9 @@ bin/*.pyc
 !.fonts/*
 
 # ZSH
-!.zprezto
 !.zshrc
 !.zlogin
 !.zlogout
-!.zpreztorc
 !.zprofile
 !.zshenv
 !.zsh

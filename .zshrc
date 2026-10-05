@@ -9,22 +9,38 @@
 export LC_ALL=en_US.UTF-8
 export LANG=en_US.UTF-8
 
-fpath=(${HOME}/.zsh $fpath)
+# vim mode all the way
+export VISUAL=vim
+export EDITOR=vim
+set -o vi
 
-# Source Prezto.
-if [[ -s "${ZDOTDIR:-$HOME}/.zprezto/init.zsh" ]]; then
-  source "${ZDOTDIR:-$HOME}/.zprezto/init.zsh"
+for FILE in ${HOME}/.zsh/{options,completion,keys,aliases}.zsh ; do
+    source ${FILE}
+done
+
+fpath=("${HOME}/.zsh" $fpath)
+
+# Prompt
+zstyle ':prompt:gert' hostname 'yes'
+zstyle ':prompt:gert' virtualenv 'yes'
+zstyle ':prompt:gert' no-color 'no'
+zstyle ':prompt:gert' folder-depth '0'
+autoload -Uz promptinit && promptinit
+if [[ "$TERM" == dumb ]] ; then
+    prompt off
+else
+    prompt gert
 fi
 
 # Customize to your needs...
-FILES=(~/.alias ~/share/sh/python ~/share/sh/vim ~/share/sh/vimpager ~/share/sh/rvm ~/share/sh/postgres ~/share/sh/go ~/.dockerfunc ~/share/sh/secrets ~/share/sh/node ~/.ssh-agent)
+FILES=(~/.alias ~/share/sh/vimpager ~/.dockerfunc ~/share/sh/node ~/.ssh-agent)
 for FILE in ${FILES} ; do
     if [[ -f ${FILE} ]] ; then
         source ${FILE}
     fi
 done
 
-export PATH="$HOME/bin:$PATH"
+path=("${HOME}/bin" $path)
 if [[ "$OSTYPE" == darwin* ]] ; then
     # Fix tmux support :)
     if [[ "x$TMUX" != "x" ]] ; then
@@ -33,66 +49,66 @@ if [[ "$OSTYPE" == darwin* ]] ; then
             tmux set-option -g default-command "reattach-to-user-namespace -l zsh"
         fi
     fi
-    if [[ -d "/usr/local/texlive/2013/bin" ]] ; then
-        export PATH="/usr/local/texlive/2013/bin/x86_64-darwin:$PATH"
-    fi
     if [ -x "/Applications/Tailscale.app/Contents/MacOS/Tailscale" ] ; then
         alias tailscale=/Applications/Tailscale.app/Contents/MacOS/Tailscale
     fi
-    export HOMEBREW_BUNDLE_FILE_GLOBAL="${HOME}/Brewfile.macos"
-    export HOMEBREW_BUNDLE_NO_LOCK=1
-    export HOMEBREW_NO_AUTO_UPDATE=1
+    if [ -d "/Applications/YubiKey Manager.app/Contents/MacOS/" ] ; then
+        path=("/Applications/YubiKey Manager.app/Contents/MacOS/" $path)
+    fi
 fi
 
 export MTR_OPTIONS="--show-ips --aslookup"
 
 export DO_NOT_TRACK=true
 
-if [ -d /home/linuxbrew/.linuxbrew ] ; then
-    eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+# Set up homebrew
+if [[ -n "${HOMEBREW_PREFIX}" ]]; then
+    export HOMEBREW_BUNDLE_NO_LOCK=1
+    export HOMEBREW_NO_AUTO_UPDATE=1
+
+    # Set up default brew bundle file
+    if [[ "${OSTYPE}" == darwin* ]] ; then
+        export HOMEBREW_BUNDLE_FILE_GLOBAL="${HOME}/Brewfile.macos"
+    else
+        export HOMEBREW_BUNDLE_FILE_GLOBAL="${HOME}/Brewfile.linux"
+    fi
 fi
 
 # rustup/cargo
 if [ -d "/opt/homebrew/opt/rustup/bin" ] ; then
-    export PATH="/opt/homebrew/opt/rustup/bin:${PATH}"
+    path=("/opt/homebrew/opt/rustup/bin" $path)
 fi
 if (( $+commands[cargo] )) ; then
     if [ -f "${HOME}/.cargo/env" ] ; then
         source "${HOME}/.cargo/env"
     else
-        export PATH="${HOME}/.cargo/bin:${PATH}"
+        path=("${HOME}/.cargo/bin" $path)
     fi
 fi
 
 
+# tmuxifier
+if [ -d "${HOME}/.tmuxifier/bin" ] ; then
+    path=("${HOME}/.tmuxifier/bin" $path)
+    eval "$(tmuxifier init -)"
+    if [ -d "${HOME}/.tmux/layouts" ] ; then
+        export TMUXIFIER_LAYOUT_PATH="${HOME}/.tmux/layouts"
+    fi
+fi
+
+# direnv
 if (( $+commands[direnv] )) ; then
     eval "$(direnv hook $0)"
 fi
-
-if [ -d "${HOME}/.tmuxifier/bin" ] ; then
-    export PATH="${HOME}/.tmuxifier/bin:$PATH"
-    eval "$(tmuxifier init -)"
-    if [ -d "$HOME/.tmux/layouts" ] ; then
-        export TMUXIFIER_LAYOUT_PATH="$HOME/.tmux/layouts"
-    fi
+# atuin
+if (( $+commands[atuin] )) ; then
+    eval "$(atuin init zsh)"
 fi
-
-if [ -d "/Applications/YubiKey Manager.app/Contents/MacOS/" ] ; then
-    export PATH="/Applications/YubiKey Manager.app/Contents/MacOS/:$PATH"
-fi
-
-# Setting up extra autocompletions
-# - just
-if (( $+commands[just] )) ; then
-    autoload -Uz _just
-    compdef _just just
-fi
-# - gh
+# gh
 if (( $+commands[gh] )) ; then
-    eval "$(gh completion -s zsh)"
     export GH_TELEMETRY=false
 fi
 
-if [ -f "$HOME/.local/bin/env" ]; then
-    . "$HOME/.local/bin/env"
+if [ -f "${HOME}/.local/bin/env" ]; then
+    source "${HOME}/.local/bin/env"
 fi
