@@ -98,7 +98,7 @@ fi
 
 # direnv
 if (( $+commands[direnv] )) ; then
-    eval "$(direnv hook $0)"
+    eval "$(direnv hook zsh)"
 fi
 # atuin
 if (( $+commands[atuin] )) ; then
