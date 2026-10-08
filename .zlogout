@@ -11,6 +11,7 @@
 SAYINGS=(
     "So long and thanks for all the fish.\n  -- Douglas Adams"
     "Good morning! And in case I don't see ya, good afternoon, good evening and goodnight.\n  --Truman Burbank"
+    "You may stop this individual, but you can't stop us all... after all, we're all alike.\n  -- The Mentor"
 )
 
 # Print a randomly-chosen message:
