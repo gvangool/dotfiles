@@ -99,6 +99,10 @@ fi
 # direnv
 if (( $+commands[direnv] )) ; then
     eval "$(direnv hook zsh)"
+    # Suggested on https://github.com/direnv/direnv/wiki/Tmux
+    if (( $+commands[tmux] )) ; then
+        alias tmux='direnv exec / tmux'
+    fi
 fi
 # atuin
 if (( $+commands[atuin] )) ; then
