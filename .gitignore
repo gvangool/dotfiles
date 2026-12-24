@@ -33,13 +33,6 @@
 # Mercurial config
 !.hgrc
 
-# IPython config (need directory here so gitignore works correctly.
-# This won't actually pull in the other contetns of the dir, though.
-# Which is good as all I care about is the...
-!.ipython
-# ipythonrc file!
-!.ipython/ipythonrc
-
 # GNU readline config
 !.inputrc
 
@@ -59,16 +52,6 @@ bin/*.pyc
 !share
 !share/*
 
-# MOC
-!.moc
-!.moc/*
-
-# Python's virtual envs
-!env
-!env/postactivate
-
-# Screen RCfile
-!.screenrc
 # tmux file
 !.tmux
 !.tmux/*
